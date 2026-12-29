@@ -242,6 +242,9 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     /// The @AppStorage key shared by the app roots and the Settings picker.
     public static let storageKey = "theme.appearance"
 
+    /// What a user who never chose gets. This build is designed light-first.
+    public static let defaultMode: AppearanceMode = .light
+
     /// Human label for the Settings control.
     ///
     /// `.light` carries an EXPLICIT key rather than using its English text as the key, because
@@ -290,8 +293,10 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
 /// they stay perfectly readable. Read in `TodayView` via `@AppStorage(SceneBackgroundPrefs.enabledKey)`
 /// and toggled from Settings → Appearance. Mirror in Kotlin via `NoopPrefs.showDayCycleBackground`.
 public enum SceneBackgroundPrefs {
-    /// The @AppStorage key shared by TodayView and the Settings toggle. Default value is `true`.
+    /// The @AppStorage key shared by TodayView and the Settings toggle.
     public static let enabledKey = "noop.showDayCycleBackground"
+    /// Off by default in this build: a plain canvas keeps the cards calm. Settings can turn it back on.
+    public static let defaultEnabled = false
 }
 
 /// Card-surface opacity as a PERCENT (0 = fully see-through, 100 = solid; default 100). `FrostedCardSurface`

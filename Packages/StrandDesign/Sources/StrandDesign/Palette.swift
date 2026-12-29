@@ -291,7 +291,7 @@ public enum StrandPalette {
     public static var effortGradient: Gradient { Gradient(colors: [effortDeep, effortBright]) }
 
     /// Rest (sleep) — blue world / Classic indigo.
-    public static var restColor: Color     { isClassic ? Color(light: "#3A80D6", dark: "#6FA8E8") : Color(light: "#5E7896", dark: "#83A0B8") }
+    public static var restColor: Color     { isClassic ? Color(light: "#3A80D6", dark: "#6FA8E8") : Color(light: "#6F6BD8", dark: "#9C99F0") }
     public static var restDeep: Color      { isClassic ? Color(light: "#203E73", dark: "#2A4C8F") : Color(light: "#234F9E", dark: "#2F6FCB") }
     public static var restBright: Color    { isClassic ? Color(light: "#6A4FC0", dark: "#8E6FD6") : Color(light: "#5790DA", dark: "#6FA8E8") }
     public static var restGlow: Color      { isClassic ? Color(light: "#3A80D6", dark: "#6FA8E8") : Color(light: "#3A80D6", dark: "#4A90E2") }
@@ -661,12 +661,12 @@ extension Color {
                 ("deep", StrandPalette.titaniumDeep),
             ])
             VStack(alignment: .leading, spacing: 8) {
-                Text("RECOVERY GRADIENT").font(.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text("Recovery gradient").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: 8))
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("STRAIN RAMP").font(.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text("Strain ramp").font(.caption).foregroundStyle(StrandPalette.textTertiary)
                 LinearGradient(gradient: StrandPalette.strainGradient, startPoint: .leading, endPoint: .trailing)
                     .frame(height: 36).clipShape(RoundedRectangle(cornerRadius: 8))
             }
@@ -692,7 +692,7 @@ extension Color {
 @ViewBuilder
 private func swatchRow(_ title: String, _ items: [(String, Color)]) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-        Text(title.uppercased())
+        Text(title)
             .font(.caption)
             .foregroundStyle(StrandPalette.textTertiary)
         HStack(spacing: 10) {

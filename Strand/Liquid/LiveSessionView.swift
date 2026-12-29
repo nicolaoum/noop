@@ -110,7 +110,7 @@ struct LiveSessionView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("SILENT GUARDIAN")
+            Text("Silent guardian")
                 .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.metricCyan)
             HStack(spacing: NoopMetrics.space2) {
@@ -124,7 +124,7 @@ struct LiveSessionView: View {
 
     private var betaPill: some View {
         Text("BETA")
-            .font(StrandFont.overlineScaled(8.5)).tracking(1.2)
+            .font(StrandFont.overlineScaled(8.5)).tracking(StrandFont.overlineTracking)
             .foregroundStyle(StrandPalette.textSecondary)
             .padding(.horizontal, 8).padding(.vertical, 2.5)
             .background(Capsule().fill(StrandPalette.surfaceInset)
@@ -305,7 +305,7 @@ struct LiveSessionSummarySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("LIVE SESSION")
+                Text("Live session")
                     .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.metricCyan)
                 Text("Session summary")

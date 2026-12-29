@@ -57,10 +57,10 @@ enum TodaySection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The original, hard-coded section order — the default when the layout isn't customised. The journal
+    /// Live heart rate leads, then the scores and the user's cards: the default order when the layout isn't customised. The journal
     /// widget (#656) is last by default, where it was first added, above the data-sources card.
     static let defaultOrder: [TodaySection] = [
-        .hero, .liveSession, .synthesis, .keyMetrics, .workouts, .heartRate, .recoveryVitals, .yourCards,
+        .heartRate, .hero, .liveSession, .yourCards, .synthesis, .keyMetrics, .workouts, .recoveryVitals,
         .menstrualCycle, .journal, .addedCards,
     ]
 }

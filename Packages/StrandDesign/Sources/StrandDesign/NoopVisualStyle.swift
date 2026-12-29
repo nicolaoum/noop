@@ -8,7 +8,7 @@ import SwiftUI
 
 public enum NoopVisualStyle {
     // Neutral, low-chroma surfaces sampled from the supplied dark-mode reference.
-    public static let canvas = Color(light: "#F3F4F6", dark: "#1D1E23")
+    public static let canvas = Color(light: "#F4F5F7", dark: "#1D1E23")
     public static let surface = Color(light: "#FFFFFF", dark: "#2A2C34")
     public static let surfaceTop = Color(light: "#FFFFFF", dark: "#30323B")
     public static let surfaceBottom = Color(light: "#F4F5F7", dark: "#282A31")
@@ -20,11 +20,11 @@ public enum NoopVisualStyle {
 
     public static let primaryText = Color(light: "#17181C", dark: "#F7F7FA")
     public static let secondaryText = Color(light: "#555861", dark: "#C3C4CA")
-    public static let tertiaryText = Color(light: "#7D808A", dark: "#7D7F88")
+    public static let tertiaryText = Color(light: "#666A73", dark: "#7D7F88")
 
-    public static let mint = Color(light: "#149A78", dark: "#69DDB8")
-    public static let mintDeep = Color(light: "#0D765C", dark: "#13A982")
-    public static let mintGlow = Color(light: "#38C99E", dark: "#54E6BD")
+    public static let mint = Color(light: "#0D765C", dark: "#69DDB8")
+    public static let mintDeep = Color(light: "#0A5E49", dark: "#13A982")
+    public static let mintGlow = Color(light: "#149A78", dark: "#54E6BD")
 
     public static let cardRadius: CGFloat = 22
     public static let compactRadius: CGFloat = 16
@@ -66,10 +66,8 @@ public struct NoopPanelSurface: View {
         // This changes decorative depth only; card geometry and the design-system colors stay the same.
         shape
             .fill(NoopVisualStyle.surface)
-            .overlay(shape.strokeBorder(
-                tint?.opacity(0.14) ?? NoopVisualStyle.borderHighlight.opacity(elevated ? 0.9 : 0.65),
-                lineWidth: 0.8
-            ))
+            // One neutral hairline for every card: the metric's colour lives in its content, not its edge.
+            .overlay(shape.strokeBorder(NoopVisualStyle.border.opacity(0.45), lineWidth: 0.6))
             .opacity(surfaceOpacity)
         #else
         shape
