@@ -53,7 +53,7 @@ struct LivingHome: View {
         .sheet(isPresented: $showSettings) {
             NavigationStack {
                 SettingsView().background(StrandPalette.surfaceBase.ignoresSafeArea())
-                    .liquidSheetDoneChrome { showSettings = false }
+                    .livingSheetDone { showSettings = false }
             }
         }
     }
@@ -165,5 +165,17 @@ struct LivingHome: View {
             StrainScorer.strain(hr, maxHR: maxHR, restingHR: restingHR, method: method, sex: sex)
         }.value
         effort = StrainScorer.effectiveEffort(live: live, stored: today?.strain)
+    }
+}
+
+extension View {
+    /// Inline title bar with a Done button, for a screen shown as a sheet.
+    func livingSheetDone(_ done: @escaping () -> Void) -> some View {
+        navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done", action: done).foregroundStyle(StrandPalette.accent)
+                }
+            }
     }
 }

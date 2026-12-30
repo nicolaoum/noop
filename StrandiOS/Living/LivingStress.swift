@@ -43,7 +43,7 @@ struct LivingStress: View {
         .sheet(isPresented: $breathing) {
             NavigationStack {
                 BreathingView().background(StrandPalette.surfaceBase.ignoresSafeArea())
-                    .liquidSheetDoneChrome { breathing = false }
+                    .livingSheetDone { breathing = false }
             }
         }
     }
