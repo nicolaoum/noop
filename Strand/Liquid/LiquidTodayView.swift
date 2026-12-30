@@ -448,6 +448,8 @@ struct LiquidTodayView: View {
                     .frame(height: skyBehindCards ? nil : 340, alignment: .top)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+                } else {
+                    LivingAura()
                 }
             }
             .ignoresSafeArea()

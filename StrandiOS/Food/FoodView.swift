@@ -18,7 +18,7 @@ struct FoodView: View {
     private var totals: FoodTotals { store.totals(on: day) }
 
     var body: some View {
-        ScreenScaffold(title: "Food", topBackground: liquidScaffoldSky()) {
+        ScreenScaffold(title: "Food", topBackground: AnyView(LivingAura(mood: .food))) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 dayBar
                 summaryCard
@@ -71,61 +71,55 @@ struct FoodView: View {
 
     private var summaryCard: some View {
         let goals = store.file.goals
-        return NoopCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: FoodFormat.whole(totals.kcal))
-                        .font(StrandFont.rounded(46, weight: .semibold)).foregroundStyle(StrandPalette.textPrimary)
-                    Text(goals.kcal.map { String(localized: "of \(FoodFormat.whole($0)) kcal") } ?? "kcal")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    Spacer()
-                    Button(goals.kcal == nil && goals.proteinG == nil ? "Set goals" : "Goals") { sheet = .goals }
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.accent)
+        let burned = repo.days.first(where: { $0.day == day })?.activeKcalEst ?? 0
+        return VStack(spacing: 16) {
+            FoodRing(totals: totals, goal: goals.kcal)
+                .overlay {
+                    VStack(spacing: 0) {
+                        Text(verbatim: totals.kcal.rounded().formatted(.number.precision(.fractionLength(0))))
+                            .font(StrandFont.rounded(48, weight: .heavy)).minimumScaleFactor(0.6).lineLimit(1)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Text(remaining(goals.kcal)).font(StrandFont.rounded(15, weight: .bold))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .padding(.horizontal, 54)
                 }
-                if let goal = goals.kcal, goal > 0 { bar(totals.kcal / goal, StrandPalette.accent) }
-                HStack(alignment: .top, spacing: 12) {
-                    macro("Protein", totals.proteinG, goal: goals.proteinG)
-                    macro("Carbs", totals.carbsG, goal: nil)
-                    macro("Fat", totals.fatG, goal: nil)
+                .frame(height: 280)
+                .accessibilityElement(children: .combine)
+            HStack(spacing: 10) {
+                GlossyScore(name: String(localized: "Protein"), value: grams(totals.proteinG, goals.proteinG), colours: FoodRing.protein)
+                GlossyScore(name: String(localized: "Carbs"), value: grams(totals.carbsG, nil), colours: FoodRing.carbs)
+                GlossyScore(name: String(localized: "Fat"), value: grams(totals.fatG, nil), colours: FoodRing.fat)
+            }
+            HStack {
+                if burned > 0 {
+                    Text("About \(FoodFormat.whole(burned)) kcal burned moving").font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
                 }
-                if let burned = repo.days.first(where: { $0.day == day })?.activeKcalEst, burned > 0 {
-                    Text("About \(FoodFormat.whole(burned)) kcal burned through activity (estimate)")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                }
+                Spacer(minLength: 0)
+                Button(goals.kcal == nil && goals.proteinG == nil ? "Set goals" : "Change goals") { sheet = .goals }
+                    .font(StrandFont.headline).foregroundStyle(StrandPalette.accent)
             }
         }
     }
 
-    private func bar(_ fraction: Double, _ tint: Color) -> some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(tint.opacity(0.14))
-                Capsule().fill(tint).frame(width: geo.size.width * CGFloat(min(1, max(0, fraction))))
-            }
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
+    private func remaining(_ goal: Double?) -> String {
+        guard let goal else { return String(localized: "kcal eaten") }
+        let left = goal - totals.kcal
+        return left >= 0 ? String(localized: "\(FoodFormat.whole(left)) kcal left")
+                         : String(localized: "\(FoodFormat.whole(-left)) kcal over goal")
     }
 
-    private func macro(_ name: LocalizedStringKey, _ value: Double, goal: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-            Text(verbatim: "\(FoodFormat.whole(value)) g").font(StrandFont.number(20))
-                .foregroundStyle(StrandPalette.textPrimary)
-            if let goal, goal > 0 {
-                bar(value / goal, StrandPalette.effortColor)
-                Text("of \(FoodFormat.whole(goal)) g").font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func grams(_ value: Double, _ goal: Double?) -> String {
+        goal.map { "\(FoodFormat.whole(value))/\(FoodFormat.whole($0)) g" } ?? "\(FoodFormat.whole(value)) g"
     }
 
     // MARK: Adding
 
     private var addButtons: some View {
         VStack(spacing: NoopMetrics.gap) {
-            NoopButton("Take a photo", systemImage: "camera.fill", kind: .primary, fullWidth: true) {
+            GlossyButton(title: "Photograph a meal", icon: "camera.fill",
+                         colours: [Color(hex: "#FF7A4D"), Color(hex: "#E8451A")]) {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) { sheet = .camera } else { pickingPhoto = true }
             }
             HStack(spacing: NoopMetrics.gap) {

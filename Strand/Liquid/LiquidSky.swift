@@ -246,6 +246,8 @@ struct LiquidScaffoldSky: View {
                 .frame(height: skyBehindCards ? nil : height, alignment: .top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+        } else {
+            LivingAura()
         }
     }
 }

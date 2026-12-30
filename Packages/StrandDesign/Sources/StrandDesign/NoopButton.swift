@@ -101,6 +101,7 @@ private struct NoopButtonBackground: View {
             }
             if let fill = appearance.fill {
                 shape.fill(fill)
+                shape.fill(LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))
             }
             if let border = appearance.border {
                 shape.strokeBorder(border, lineWidth: 1)
