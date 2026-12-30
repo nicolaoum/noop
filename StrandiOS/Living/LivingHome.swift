@@ -30,10 +30,10 @@ struct LivingHome: View {
                 stressCard
                 HStack(spacing: 10) {
                     score(charge?.carried == true ? String(localized: "Last charge") : String(localized: "Charge"),
-                          charge.map { whole($0.value) }, ["#25D39A", "#0C9A78"], HeroRingMetric.charge)
+                          charge.map { whole($0.value) }, charge?.value, HeroRingMetric.charge)
                     score(String(localized: "Effort"), effort.map { effortScale == .whoop ? UnitFormatter.effortDisplay($0, scale: .whoop) : whole($0) },
-                          ["#FFB13D", "#EC6F1C"], HeroRingMetric.effort)
-                    score(String(localized: "Rest"), rest.map(whole), ["#8D7BFF", "#5A3FE0"], HeroRingMetric.rest)
+                          effort, HeroRingMetric.effort)
+                    score(String(localized: "Rest"), rest.map(whole), rest, HeroRingMetric.rest)
                 }
                 foodCard
                 ActiveWorkoutIndicatorSection(showStart: true)
@@ -44,7 +44,7 @@ struct LivingHome: View {
                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
                     }
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(18).background(NoopPanelSurface(cornerRadius: 28))
+                    .padding(18).background(NoopPanelSurface(cornerRadius: 18))
                 }
                 .buttonStyle(LiquidPressStyle())
             }
@@ -78,14 +78,15 @@ struct LivingHome: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Stress").font(StrandFont.rounded(15, weight: .bold)).foregroundStyle(StrandPalette.textSecondary)
-                        Text(StressNow.word(stress.level)).font(StrandFont.rounded(stress.level == nil ? 26 : 38, weight: .heavy))
+                        Text("Stress").font(.system(size: 15, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
+                        Text(StressNow.word(stress.level)).font(StrandFont.rounded(stress.level == nil ? 32 : 46, weight: .heavy))
+                            .foregroundStyle((stress.level ?? 0) >= 2 ? StrandPalette.accent : StrandPalette.textPrimary)
                     }
                     Spacer()
                     if let level = stress.level {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(verbatim: StressTrace.formatLevel(level)).font(StrandFont.rounded(38, weight: .heavy))
-                            Text("of 3").font(StrandFont.rounded(16, weight: .bold)).foregroundStyle(StrandPalette.textSecondary)
+                            Text(verbatim: StressTrace.formatLevel(level)).font(StrandFont.rounded(46, weight: .heavy))
+                            Text("of 3").font(.system(size: 15, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
                 }
@@ -94,13 +95,13 @@ struct LivingHome: View {
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.leading)
                 } else {
-                    StressCurve(points: stress.points).frame(height: 124)
+                    StressBars(hours: stress.hours).frame(height: 116)
                 }
             }
             .foregroundStyle(StrandPalette.textPrimary)
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(NoopPanelSurface(cornerRadius: 32))
+            .background(NoopPanelSurface(cornerRadius: 18))
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint("Opens Stress")
@@ -112,7 +113,7 @@ struct LivingHome: View {
             HStack(spacing: 14) {
                 Image(systemName: "fork.knife").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 50, height: 50)
-                    .background(GlossyFill(colours: [Color(hex: "#FF9A5C"), Color(hex: "#E8451A")], radius: 18))
+                    .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Color.ironRed))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(totals.kcal > 0 ? String(localized: "\(FoodFormat.whole(totals.kcal)) kcal eaten")
                                          : String(localized: "Nothing eaten yet")).font(StrandFont.headline)
@@ -123,15 +124,15 @@ struct LivingHome: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(StrandPalette.textPrimary)
-            .padding(14).background(NoopPanelSurface(cornerRadius: 28))
+            .padding(14).background(NoopPanelSurface(cornerRadius: 18))
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityHint("Opens Food")
     }
 
-    private func score(_ name: String, _ value: String?, _ hex: [String], _ metric: String) -> some View {
+    private func score(_ name: String, _ value: String?, _ level: Double?, _ metric: String) -> some View {
         NavigationLink(value: TabRoute.metric(metric)) {
-            GlossyScore(name: name, value: value ?? "–", colours: hex.map { Color(hex: $0) })
+            ScorePlate(name: name, value: value ?? "–", fill: (level ?? 0) / 100)
         }
         .buttonStyle(LiquidPressStyle())
     }

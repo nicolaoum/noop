@@ -171,7 +171,7 @@ struct LiquidTodayView: View {
     @State private var headerControlsWidth = NoopMetrics.headerControlReserveWidth
 
     /// Mock Vitality purple (#9b7bff) has no exact StrandPalette token in this theme.
-    private let liquidPurple = Color(.sRGB, red: 0x9b / 255, green: 0x7b / 255, blue: 0xff / 255, opacity: 1)
+    private let liquidPurple = Color(.sRGB, red: 0xa9 / 255, green: 0xb7 / 255, blue: 0xc2 / 255, opacity: 1)
     /// The liquid heart pink shared with the sync indicator and LiquidThread.
     private let liquidHeart = StrandPalette.liquidHeart
     /// Hero / session-start chrome uses theme-aware `NoopPanelSurface` (design-system surfaces that
@@ -449,7 +449,7 @@ struct LiquidTodayView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 } else {
-                    LivingAura()
+                    IronBackdrop()
                 }
             }
             .ignoresSafeArea()

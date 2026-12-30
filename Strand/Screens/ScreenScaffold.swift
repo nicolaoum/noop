@@ -76,7 +76,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
         .background(alignment: .top) {
             ZStack(alignment: .top) {
                 StrandPalette.surfaceBase
-                if let topBackground { topBackground } else { LivingAura() }
+                if let topBackground { topBackground } else { IronBackdrop() }
             }
             .ignoresSafeArea()
         }
@@ -120,7 +120,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
                 if let title {
                     // Match the liquid home's title face (SF Rounded 28) so every page's header reads
                     // identically (2026-07-02 cohesion pass).
-                    Text(title).font(StrandFont.rounded(34, weight: .heavy)).tracking(-0.6).foregroundStyle(StrandPalette.textPrimary)
+                    Text(title).font(.system(size: 31, weight: .heavy)).foregroundStyle(StrandPalette.textPrimary)
                 }
                 if let subtitle {
                     Text(subtitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

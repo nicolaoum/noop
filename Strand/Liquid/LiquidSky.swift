@@ -247,7 +247,7 @@ struct LiquidScaffoldSky: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } else {
-            LivingAura()
+            IronBackdrop()
         }
     }
 }

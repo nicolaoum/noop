@@ -1,11 +1,12 @@
 import SwiftUI
 import StrandDesign
 
-/// The 3D heart. It beats at the live heart rate and turns under a finger.
+/// The steel heart. It heats up red with stress, beats at the live heart rate, and turns under a finger.
 /// Owns the live state itself, so a new reading redraws only this view.
 struct LivingHeart: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
+    @ObservedObject private var stress = StressNow.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var frame = Self.rest
     @State private var dragStart: Int?
@@ -17,25 +18,26 @@ struct LivingHeart: View {
 
     var body: some View {
         ZStack {
-            Image("heart-" + (frame < 10 ? "0" : "") + "\(frame)")
-                .resizable().scaledToFit()
-                .saturation(bpm == nil ? 0.35 : 1)
-                .opacity(bpm == nil ? 0.75 : 1)
-                .shadow(color: Color(hex: "#96103C").opacity(0.3), radius: 18, y: 20)
-                .scaleEffect(scale)
+            ZStack {
+                metal("steel")
+                metal("hot").opacity(bpm == nil ? 0 : stress.heat)
+                    .animation(.easeInOut(duration: 1.4), value: stress.heat)
+            }
+            .opacity(bpm == nil ? 0.5 : 1)
+            .scaleEffect(scale)
             VStack(spacing: -4) {
                 Text(bpm.map(String.init) ?? "–")
-                    .font(StrandFont.rounded(88, weight: .heavy))
+                    .font(StrandFont.rounded(124, weight: .heavy))
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.25), value: bpm)
                 Text(bpm == nil ? "Strap not connected" : "beats per minute")
-                    .font(StrandFont.rounded(14, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
             }
             .foregroundStyle(.white)
-            .shadow(color: Color(hex: "#780028").opacity(0.6), radius: 8, y: 3)
+            .shadow(color: .black.opacity(0.85), radius: 10, y: 3)
             .offset(y: 4)
         }
-        .frame(maxWidth: .infinity).frame(height: 318)
+        .frame(maxWidth: .infinity).frame(height: 330)
         .contentShape(Rectangle())
         .simultaneousGesture(turn)
         .onAppear { rate = bpm ?? 0 }
@@ -43,6 +45,10 @@ struct LivingHeart: View {
         .task(id: bpm == nil || reduceMotion) { await beat() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(bpm.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
+    }
+
+    private func metal(_ name: String) -> some View {
+        Image("\(name)-" + (frame < 10 ? "0" : "") + "\(frame)").resizable().scaledToFit()
     }
 
     private var turn: some Gesture {

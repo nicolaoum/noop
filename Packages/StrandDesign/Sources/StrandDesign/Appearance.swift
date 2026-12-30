@@ -242,8 +242,8 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     /// The @AppStorage key shared by the app roots and the Settings picker.
     public static let storageKey = "theme.appearance"
 
-    /// What a user who never chose gets. This build is designed light-first.
-    public static let defaultMode: AppearanceMode = .light
+    /// What a user who never chose gets. This build is designed dark-first.
+    public static let defaultMode: AppearanceMode = .dark
 
     /// Human label for the Settings control.
     ///

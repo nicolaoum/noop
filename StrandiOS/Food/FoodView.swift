@@ -18,7 +18,7 @@ struct FoodView: View {
     private var totals: FoodTotals { store.totals(on: day) }
 
     var body: some View {
-        ScreenScaffold(title: "Food", topBackground: AnyView(LivingAura(mood: .food))) {
+        ScreenScaffold(title: "Food", topBackground: AnyView(IronBackdrop())) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 dayBar
                 summaryCard
@@ -76,10 +76,10 @@ struct FoodView: View {
             FoodRing(totals: totals, goal: goals.kcal)
                 .overlay {
                     VStack(spacing: 0) {
-                        Text(verbatim: totals.kcal.rounded().formatted(.number.precision(.fractionLength(0))))
-                            .font(StrandFont.rounded(48, weight: .heavy)).minimumScaleFactor(0.6).lineLimit(1)
+                        Text(verbatim: totals.kcal.rounded().formatted(.number.precision(.fractionLength(0)).grouping(.never)))
+                            .font(StrandFont.rounded(80, weight: .heavy)).minimumScaleFactor(0.6).lineLimit(1)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        Text(remaining(goals.kcal)).font(StrandFont.rounded(15, weight: .bold))
+                        Text(remaining(goals.kcal)).font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     .padding(.horizontal, 54)
@@ -87,9 +87,9 @@ struct FoodView: View {
                 .frame(height: 280)
                 .accessibilityElement(children: .combine)
             HStack(spacing: 10) {
-                GlossyScore(name: String(localized: "Protein"), value: grams(totals.proteinG, goals.proteinG), colours: FoodRing.protein)
-                GlossyScore(name: String(localized: "Carbs"), value: grams(totals.carbsG, nil), colours: FoodRing.carbs)
-                GlossyScore(name: String(localized: "Fat"), value: grams(totals.fatG, nil), colours: FoodRing.fat)
+                ScorePlate(name: String(localized: "Protein"), value: grams(totals.proteinG, goals.proteinG), edge: FoodRing.protein)
+                ScorePlate(name: String(localized: "Carbs"), value: grams(totals.carbsG, nil), edge: FoodRing.carbs)
+                ScorePlate(name: String(localized: "Fat"), value: grams(totals.fatG, nil), edge: FoodRing.fat)
             }
             HStack {
                 if burned > 0 {
@@ -118,8 +118,7 @@ struct FoodView: View {
 
     private var addButtons: some View {
         VStack(spacing: NoopMetrics.gap) {
-            GlossyButton(title: "Photograph a meal", icon: "camera.fill",
-                         colours: [Color(hex: "#FF7A4D"), Color(hex: "#E8451A")]) {
+            RedButton(title: "Photograph a meal", icon: "camera.fill") {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) { sheet = .camera } else { pickingPhoto = true }
             }
             HStack(spacing: NoopMetrics.gap) {

@@ -55,6 +55,12 @@ struct StrandiOSApp: App {
         // #1008: pin the pre-change Overnight-only default for existing installs before
         // anything reads it. Idempotent; a no-op on fresh installs and after the first launch.
         PuffinExperiment.migrateContinuousHrvOvernightDefault()
+        // The black and steel design replaces a light one: move an install over once, then leave the choice alone.
+        let moved = "noop.ironDesignApplied"
+        if !UserDefaults.standard.bool(forKey: moved) {
+            UserDefaults.standard.set(AppearanceMode.dark.rawValue, forKey: AppearanceMode.storageKey)
+            UserDefaults.standard.set(true, forKey: moved)
+        }
         #if DEBUG
         // DEBUG-only promo-screenshot harness: when launched with `--demo-hour <Int>`, pin Today to that
         // hour's day-cycle scene + a per-hour stat frame. No-op (active stays nil) when the arg is absent.

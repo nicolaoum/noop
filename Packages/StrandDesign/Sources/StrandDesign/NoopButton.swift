@@ -63,7 +63,7 @@ struct NoopButtonAppearance {
     init(_ kind: NoopButtonKind) {
         switch kind {
         case .primary:
-            fill = StrandPalette.accent
+            fill = Color(hex: "#E0241E")   // deeper than the accent text, so white on it stays readable
             label = StrandPalette.goldDeepText   // designated crisp white for text on accent fills
             border = nil
             usesPanelSurface = false
@@ -101,7 +101,6 @@ private struct NoopButtonBackground: View {
             }
             if let fill = appearance.fill {
                 shape.fill(fill)
-                shape.fill(LinearGradient(colors: [.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))
             }
             if let border = appearance.border {
                 shape.strokeBorder(border, lineWidth: 1)

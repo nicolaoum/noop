@@ -8,29 +8,29 @@ import SwiftUI
 
 public enum NoopVisualStyle {
     // Neutral, low-chroma surfaces sampled from the supplied dark-mode reference.
-    public static let canvas = Color(light: "#FBFAFF", dark: "#17141F")
-    public static let surface = Color(light: "#FFFFFF", dark: "#2A2C34")
-    public static let surfaceTop = Color(light: "#FFFFFF", dark: "#30323B")
-    public static let surfaceBottom = Color(light: "#F4F5F7", dark: "#282A31")
-    /// The iPhone card: see-through white (or smoke, in dark) over the coloured background. Last pair is alpha.
-    public static let glass = Color(light: "FFFFFF94", dark: "2A2734B8")
-    public static let glassRim = Color(light: "FFFFFFD9", dark: "FFFFFF1F")
-    public static let inset = Color(light: "#E8E9ED", dark: "#23252C")
+    public static let canvas = Color(light: "#FBFAFF", dark: "#0E0E0F")
+    public static let surface = Color(light: "#FFFFFF", dark: "#1E1E20")
+    public static let surfaceTop = Color(light: "#FFFFFF", dark: "#242426")
+    public static let surfaceBottom = Color(light: "#F4F5F7", dark: "#19191A")
+    /// The iPhone card: a steel plate with a thin machined edge.
+    public static let glass = Color(light: "FFFFFF94", dark: "1E1E20FF")
+    public static let glassRim = Color(light: "FFFFFFD9", dark: "37373AFF")
+    public static let inset = Color(light: "#E8E9ED", dark: "#2C2C2F")
 
-    public static let border = Color(light: "#D8DAE0", dark: "#373A44")
-    public static let borderHighlight = Color(light: "#FFFFFF", dark: "#4B4E59")
-    public static let divider = Color(light: "#E4E5E9", dark: "#383A43")
+    public static let border = Color(light: "#D8DAE0", dark: "#37373A")
+    public static let borderHighlight = Color(light: "#FFFFFF", dark: "#4A4A4E")
+    public static let divider = Color(light: "#E4E5E9", dark: "#2E2E31")
 
-    public static let primaryText = Color(light: "#1B1430", dark: "#F7F7FA")
-    public static let secondaryText = Color(light: "#51476B", dark: "#C3C4CA")
-    public static let tertiaryText = Color(light: "#655C7E", dark: "#7D7F88")
+    public static let primaryText = Color(light: "#1B1430", dark: "#F4F2EF")
+    public static let secondaryText = Color(light: "#51476B", dark: "#B8B4AE")
+    public static let tertiaryText = Color(light: "#655C7E", dark: "#98948E")
 
-    public static let mint = Color(light: "#5A3FE0", dark: "#A99BFF")
-    public static let mintDeep = Color(light: "#4328C4", dark: "#7D69F5")
-    public static let mintGlow = Color(light: "#8D7BFF", dark: "#C0B6FF")
+    public static let mint = Color(light: "#5A3FE0", dark: "#FF4A40")
+    public static let mintDeep = Color(light: "#4328C4", dark: "#C41C17")
+    public static let mintGlow = Color(light: "#8D7BFF", dark: "#FF7A72")
 
-    public static let cardRadius: CGFloat = 22
-    public static let compactRadius: CGFloat = 16
+    public static let cardRadius: CGFloat = 18
+    public static let compactRadius: CGFloat = 14
     public static let pillRadius: CGFloat = 999
     public static let pagePadding: CGFloat = 16
     public static let cardPadding: CGFloat = 16
@@ -69,8 +69,7 @@ public struct NoopPanelSurface: View {
         // This changes decorative depth only; card geometry and the design-system colors stay the same.
         shape
             .fill(NoopVisualStyle.glass)
-            // A bright rim makes the see-through fill read as glass against the coloured background.
-            .overlay(shape.strokeBorder(NoopVisualStyle.glassRim, lineWidth: 1.2))
+            .overlay(shape.strokeBorder(NoopVisualStyle.glassRim, lineWidth: 1))
             .opacity(surfaceOpacity)
         #else
         shape

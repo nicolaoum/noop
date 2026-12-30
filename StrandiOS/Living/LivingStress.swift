@@ -15,15 +15,14 @@ struct LivingStress: View {
                 headline
                 if stress.level != nil {
                     VStack(alignment: .leading, spacing: 10) {
-                        StressCurve(points: stress.points).frame(height: 210)
+                        StressBars(hours: stress.hours).frame(height: 200)
                         if let note = dayNote {
                             Text(note).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
-                    .padding(18).background(NoopPanelSurface(cornerRadius: 32))
+                    .padding(18).background(NoopPanelSurface(cornerRadius: 18))
                 }
-                GlossyButton(title: "Take a breathing break", icon: "wind",
-                             colours: Color.stressPair(stress.level ?? 0)) { breathing = true }
+                RedButton(title: "Take a breathing break", icon: "wind") { breathing = true }
                 if !week.isEmpty { weekCard }
                 NavigationLink(value: TabRoute.stress) {
                     HStack {
@@ -32,7 +31,7 @@ struct LivingStress: View {
                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
                     }
                     .foregroundStyle(StrandPalette.textPrimary)
-                    .padding(18).background(NoopPanelSurface(cornerRadius: 28))
+                    .padding(18).background(NoopPanelSurface(cornerRadius: 18))
                 }
                 .buttonStyle(LiquidPressStyle())
                 Text("An estimate from your heart rate and the gaps between beats, not a medical reading.")
@@ -51,10 +50,10 @@ struct LivingStress: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(StressNow.word(stress.level))
-                .font(StrandFont.rounded(stress.level == nil ? 44 : 84, weight: .heavy))
-                .tracking(stress.level == nil ? -1 : -3).lineLimit(2).minimumScaleFactor(0.6)
-                .foregroundStyle(StrandPalette.textPrimary)
-            Text(sentence).font(StrandFont.rounded(18, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
+                .font(StrandFont.rounded(stress.level == nil ? 60 : 140, weight: .heavy))
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle((stress.level ?? 0) >= 2 ? StrandPalette.accent : StrandPalette.textPrimary)
+            Text(sentence).font(.system(size: 18, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -86,10 +85,10 @@ struct LivingStress: View {
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(week) { point in
                     VStack(spacing: 6) {
-                        GlossyFill(colours: Color.stressPair(point.value), radius: 15)
-                            .frame(width: 30, height: CGFloat(min(3, max(0, point.value)) / 3) * 96 + 24)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.stress(point.value))
+                            .frame(width: 32, height: CGFloat(min(3, max(0, point.value)) / 3) * 112 + 6)
                         Text(point.date.formatted(Self.weekday))
-                            .font(StrandFont.rounded(13, weight: .bold)).foregroundStyle(StrandPalette.textSecondary)
+                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(StrandPalette.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
@@ -99,7 +98,7 @@ struct LivingStress: View {
             }
             .frame(height: 146, alignment: .bottom)
         }
-        .padding(18).background(NoopPanelSurface(cornerRadius: 32))
+        .padding(18).background(NoopPanelSurface(cornerRadius: 18))
     }
 
     // The trend stamps each day at midnight UTC, so it is read back in UTC.
