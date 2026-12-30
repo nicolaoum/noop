@@ -11,8 +11,8 @@ import Foundation
 /// most ticks, so most of those pushes re-drew exactly what was already on screen.
 ///
 /// So the banner is pushed when what it shows has changed (still no more often than `minimumSpacing`), and an
-/// unchanged banner is re-pushed only often enough to keep its stale date ahead of it. What the banner shows,
-/// and how soon a new number reaches it, is unchanged. This is the rule Android's connection notification has
+/// unchanged banner is re-pushed only often enough to keep its stale date ahead of it. What the banner shows
+/// is unchanged; a new number reaches it within about 15 s. This is the rule Android's connection notification has
 /// followed since #216: re-post only when a rendered field changes.
 ///
 /// Pure and platform-free so `StrandTests` covers it: `StrandTests` runs on macOS and cannot exercise
@@ -20,8 +20,10 @@ import Foundation
 /// itself IS compiled in CI, by `app-build.yml`'s `NOOPiOS` leg.)
 enum LiveHRBannerPushPolicy {
 
-    /// The shortest time between two pushes, as before: well under ActivityKit's update budget.
-    static let minimumSpacing: TimeInterval = 2
+    /// The shortest time between two pushes. A heart rate moves every few seconds, so the 2 s this used to be redrew
+    /// the Dynamic Island up to 1,800 times an hour, all day, with the phone in a pocket. Kept under half the stale
+    /// date (30 s), so a worn strap's banner still never goes stale.
+    static let minimumSpacing: TimeInterval = 14
 
     /// `shown` is what the banner was last pushed with (nil when this controller has pushed nothing yet, so the
     /// first update always goes out), `next` what it would show now, and `reading` its heart rate. `sinceLastPush`

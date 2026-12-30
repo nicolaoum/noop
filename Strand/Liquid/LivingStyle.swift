@@ -98,6 +98,8 @@ struct ScorePlate: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(value).font(StrandFont.rounded(edge == nil ? 50 : 38, weight: .heavy))
                 .foregroundStyle(StrandPalette.textPrimary).lineLimit(1).minimumScaleFactor(0.45)
+                // A long value shrinks; the plate must not.
+                .frame(height: edge == nil ? 60 : 46, alignment: .leading)
             if let fill {
                 Capsule().fill(StrandPalette.surfaceInset).frame(height: 5)
                     .overlay(alignment: .leading) {

@@ -5,6 +5,7 @@ import StrandAnalytics
 /// The Stress tab: how you are now, how today went, what to do about it, and the week behind it.
 struct LivingStress: View {
     @EnvironmentObject private var repo: Repository
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var stress = StressNow.shared
     @State private var week: [TrendPoint] = []
     @State private var breathing = false
@@ -38,7 +39,10 @@ struct LivingStress: View {
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        // Nothing is read while nobody can see it; coming back to the app reads the latest.
+        .task(id: scenePhase == .background ? nil : repo.refreshSeq) {
+            if scenePhase != .background { await load() }
+        }
         .sheet(isPresented: $breathing) {
             NavigationStack {
                 BreathingView().background(StrandPalette.surfaceBase.ignoresSafeArea())

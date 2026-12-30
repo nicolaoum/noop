@@ -7,7 +7,9 @@ struct LivingHeart: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @ObservedObject private var stress = StressNow.shared
+    @ObservedObject private var motion = NoopMotionState.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var frame = Self.rest
     @State private var dragStart: Int?
     @State private var scale: CGFloat = 1
@@ -15,6 +17,8 @@ struct LivingHeart: View {
 
     private static let frames = 17, rest = 7
     private var bpm: Int? { live.connected ? model.bpm : nil }
+    /// Bluetooth keeps NOOP awake with the screen off, so the beat has to stop itself or it runs all day.
+    private var beats: Bool { bpm != nil && scenePhase == .active && !motion.poseStill(reduceMotion) }
 
     var body: some View {
         ZStack {
@@ -42,7 +46,7 @@ struct LivingHeart: View {
         .simultaneousGesture(turn)
         .onAppear { rate = bpm ?? 0 }
         .onChange(of: bpm) { _, new in rate = new ?? 0 }
-        .task(id: bpm == nil || reduceMotion) { await beat() }
+        .task(id: beats) { await beat() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(bpm.map { "Heart rate \($0) beats per minute" } ?? "Heart rate not available")
     }
@@ -73,7 +77,7 @@ struct LivingHeart: View {
     /// One quick squeeze per beat, paced by the latest reading.
     private func beat() async {
         scale = 1
-        guard bpm != nil, !reduceMotion else { return }
+        guard beats else { return }
         while !Task.isCancelled {
             let interval = 60 / Double(min(220, max(35, rate)))
             withAnimation(.easeOut(duration: 0.1)) { scale = 1.05 }

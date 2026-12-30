@@ -8,6 +8,7 @@ struct LivingHome: View {
     let openFood: () -> Void
 
     @EnvironmentObject private var repo: Repository
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var ble: BLEManager
     @EnvironmentObject private var router: NavRouter
@@ -49,7 +50,10 @@ struct LivingHome: View {
                 .buttonStyle(LiquidPressStyle())
             }
         }
-        .task(id: repo.refreshSeq) { await load() }
+        // Nothing is read while nobody can see it; coming back to the app reads the latest.
+        .task(id: scenePhase == .background ? nil : repo.refreshSeq) {
+            if scenePhase != .background { await load() }
+        }
         .sheet(isPresented: $showSettings) {
             NavigationStack {
                 SettingsView().background(StrandPalette.surfaceBase.ignoresSafeArea())

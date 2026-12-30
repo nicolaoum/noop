@@ -29,14 +29,14 @@ final class LiveHRBannerPushPolicyTests: XCTestCase {
                                                  staleAfter: staleAfter))
     }
 
-    /// A change reaches the banner as soon as before: any field, after the same 2 s spacing.
-    func testAChangeIsPushedAfterTheSameSpacingAsBefore() {
+    /// A change reaches the banner once the spacing has passed, whichever field it is.
+    func testAChangeIsPushedOnceTheSpacingHasPassed() {
         let shown = Shown(bpm: 62, recovery: 71, effort: 4)
         for next in [Shown(bpm: 63, recovery: 71, effort: 4), Shown(bpm: 62, recovery: 72, effort: 4),
                      Shown(bpm: 62, recovery: 71, effort: 5)] {
-            XCTAssertFalse(LiveHRBannerPushPolicy.due(shown: shown, next: next, reading: \.bpm, sinceLastPush: 2,
+            XCTAssertFalse(LiveHRBannerPushPolicy.due(shown: shown, next: next, reading: \.bpm, sinceLastPush: 14,
                                                       staleAfter: staleAfter))
-            XCTAssertTrue(LiveHRBannerPushPolicy.due(shown: shown, next: next, reading: \.bpm, sinceLastPush: 2.5,
+            XCTAssertTrue(LiveHRBannerPushPolicy.due(shown: shown, next: next, reading: \.bpm, sinceLastPush: 14.5,
                                                      staleAfter: staleAfter))
         }
     }
@@ -72,5 +72,21 @@ final class LiveHRBannerPushPolicyTests: XCTestCase {
             }
         }
         XCTAssertEqual(pushes, 60)
+    }
+
+    /// The battery case: a heart rate that changes every second, all hour. One push each 15 s, never more.
+    func testAnHourOfAMovingReadingIsFourPushesAMinute() {
+        var shown: Shown?
+        var lastPush = -TimeInterval.infinity
+        var pushes = 0
+        for second in 0..<3600 {
+            let now = TimeInterval(second)
+            let next = Shown(bpm: 60 + second % 7, recovery: 80, effort: 2)
+            if LiveHRBannerPushPolicy.due(shown: shown, next: next, reading: \.bpm, sinceLastPush: now - lastPush,
+                                          staleAfter: 30) {
+                pushes += 1; shown = next; lastPush = now
+            }
+        }
+        XCTAssertEqual(pushes, 240)
     }
 }
