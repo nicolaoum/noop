@@ -204,6 +204,40 @@ final class DeviceRegistryStoreTests: XCTestCase {
         try dbq.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM hrSample WHERE deviceId = ?", arguments: [id]) ?? 0 }
     }
 
+    /// The seeded row and the paired row are one strap: a night filed under the seed moves to the row scoring
+    /// reads. Imports and scores stay, and a moment both rows hold is kept, not deleted.
+    func testFoldMovesOnlyTheSameStrapsSamples() throws {
+        let dbq = try makeDB(); let store = DeviceRegistryStore(dbQueue: dbq)
+        try store.add(PairedDevice(id: "whoop-5A0", brand: "WHOOP", model: "5.0", peripheralId: "AB",
+                                   sourceKind: .liveBLE, capabilities: [.hr], status: .paired,
+                                   addedAt: 1, lastSeenAt: 1))
+        try store.setActive("whoop-5A0")
+        try dbq.write { db in
+            try db.execute(sql: """
+                INSERT INTO hrSample (deviceId, ts, bpm) VALUES
+                    ('my-whoop', 10, 55), ('my-whoop', 11, 56), ('whoop-5A0', 11, 57);
+                INSERT INTO gravitySample (deviceId, ts, x, y, z) VALUES ('my-whoop', 10, 0, 0, 1);
+                INSERT INTO sleepSession (deviceId, startTs, endTs) VALUES ('my-whoop', 1, 2);
+                """)
+        }
+        XCTAssertEqual(try store.foldSeedStrapSamples(), 0, "a seed row with no address may be another strap")
+        try store.setPeripheralId("my-whoop", peripheralId: "CD")
+        XCTAssertEqual(try store.foldSeedStrapSamples(), 0, "another strap's samples are not touched")
+
+        try store.setPeripheralId("my-whoop", peripheralId: "ab")
+        XCTAssertEqual(try store.foldSeedStrapSamples(), 2)
+        XCTAssertEqual(try hrCount(dbq, "whoop-5A0"), 2)
+        XCTAssertEqual(try hrCount(dbq, "my-whoop"), 1)
+        XCTAssertEqual(try dbq.read { try Int.fetchOne($0, sql: "SELECT bpm FROM hrSample WHERE deviceId = 'whoop-5A0' AND ts = 11") }, 57)
+        XCTAssertEqual(try dbq.read { try String.fetchOne($0, sql: "SELECT deviceId FROM sleepSession") }, "my-whoop")
+        XCTAssertEqual(try store.foldSeedStrapSamples(), 0)
+    }
+
+    /// Every table the fold moves must exist and be one a data delete clears.
+    func testFoldTablesAreDeviceScoped() {
+        XCTAssertTrue(Set(DeviceRegistryStore.strapSampleTables).isSubset(of: DeviceRegistryStore.deviceScopedTables))
+    }
+
     func testAdoptSerialRenamesWhenSerialIsNew() throws {
         let dbq = try makeDB(); let store = DeviceRegistryStore(dbQueue: dbq)
         let cbuuid = "oura-4DD70E24", serial = "oura-2H3B2405003655"

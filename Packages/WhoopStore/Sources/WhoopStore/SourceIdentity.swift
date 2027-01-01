@@ -21,6 +21,7 @@ public enum SourceIdentity {
     ///   • the matched row is not a WHOOP → nil. Nothing else should be arriving on the WHOOP delegate, and
     ///     if it does, re-pointing the strap's id at it would be the very bug this prevents.
     ///   • the matched row is already the current id → nil, so there is no write on the common path.
+    ///   • several WHOOP rows carry it → the active one, else the current one, else the first.
     ///
     /// Matching is case-insensitive because the two platforms disagree about case: Apple stores an uppercase
     /// `CBPeripheral.identifier.uuidString`, Android an uppercase MAC — but neither is guaranteed by the OS,
@@ -31,11 +32,17 @@ public enum SourceIdentity {
         guard let address, !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
-        guard let row = rows.first(where: {
+        let matches = rows.filter {
             guard let pid = $0.peripheralId else { return false }
-            return pid.caseInsensitiveCompare(address) == .orderedSame
-        }) else { return nil }
-        guard isWhoop(row), row.id != currentId else { return nil }
+            return isWhoop($0) && pid.caseInsensitiveCompare(address) == .orderedSame
+        }
+        // One strap can sit in two rows: the seeded "my-whoop" and the row pairing added, both carrying its
+        // address. Scoring reads the ACTIVE row, so samples must land there; taking the first row filed whole
+        // nights where no score ever looked.
+        guard let row = matches.first(where: { $0.status == .active })
+                ?? matches.first(where: { $0.id == currentId })
+                ?? matches.first,
+              row.id != currentId else { return nil }
         return row.id
     }
 

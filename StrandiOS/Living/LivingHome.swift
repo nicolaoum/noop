@@ -52,7 +52,13 @@ struct LivingHome: View {
         }
         // Nothing is read while nobody can see it; coming back to the app reads the latest.
         .task(id: scenePhase == .background ? nil : repo.refreshSeq) {
-            if scenePhase != .background { await load() }
+            guard scenePhase != .background else { return }
+            await load()
+            // Stress keeps up with the live heart rate while the app is open.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                if !Task.isCancelled { await stress.refresh(repo) }
+            }
         }
         .sheet(isPresented: $showSettings) {
             NavigationStack {

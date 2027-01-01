@@ -56,10 +56,10 @@ final class RescoreBackgroundPolicyTests: XCTestCase {
     /// the background all day and night. Within the spacing the offload defers, and says why.
     func testABackgroundOffloadWithinTheSpacingDefers() {
         let spacing = RescoreBackgroundPolicy.backgroundSpacingSeconds
-        guard case .deferToBackgroundTask(let reason) = decide(attemptedSecondsAgo: 9 * 60) else {
-            return XCTFail("expected an offload 9 min after the last pass to defer")
+        guard case .deferToBackgroundTask(let reason) = decide(attemptedSecondsAgo: 5 * 60) else {
+            return XCTFail("expected an offload 5 min after the last pass to defer")
         }
-        XCTAssertEqual(reason, "the last pass started 9 min ago; a backgrounded offload re-scores at most every 30 min")
+        XCTAssertEqual(reason, "the last pass started 5 min ago; a backgrounded offload re-scores at most every 9 min")
         XCTAssertTrue(isDeferred(decide(attemptedSecondsAgo: 0)))
         XCTAssertTrue(isDeferred(decide(attemptedSecondsAgo: spacing - 1)))
         XCTAssertEqual(decide(attemptedSecondsAgo: spacing), .run)
@@ -84,7 +84,7 @@ final class RescoreBackgroundPolicyTests: XCTestCase {
 
     /// The shipped spacing; pinned so a change is deliberate.
     func testTheShippedSpacing() {
-        XCTAssertEqual(RescoreBackgroundPolicy.backgroundSpacingSeconds, 30 * 60)
+        XCTAssertEqual(RescoreBackgroundPolicy.backgroundSpacingSeconds, 9 * 60)
     }
 
     // MARK: - The livelock

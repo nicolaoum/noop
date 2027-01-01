@@ -656,6 +656,13 @@ final class AppModel: ObservableObject {
         self.ble.onSerialIdentityAdopted = { [weak registry] serialId in
             registry?.setActive(serialId)
         }
+        // Nights that were filed under the seeded row can be scored now, without waiting for the next sync.
+        self.ble.onSeedSamplesFolded = { [weak self] in
+            Task { [weak self] in
+                await self?.repo.refresh()
+                await self?.intelligence.analyzeRecent()
+            }
+        }
         self.sourceCoordinator = coordinator
         bindOuraFeatureStatusMirror()
         // #814 READ SPINE (HIGH-1): drive the read side off the registry's `activeDeviceId` for the WHOLE

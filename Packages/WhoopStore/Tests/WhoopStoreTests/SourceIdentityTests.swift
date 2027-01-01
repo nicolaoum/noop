@@ -47,6 +47,20 @@ final class SourceIdentityTests: XCTestCase {
                                             rows: [ring, strap], currentId: "whoop-123"))
     }
 
+    /// One strap in two rows, the seeded one and the one pairing added. Scoring reads the active row, so the
+    /// link belongs to it whichever row comes first and whichever id is current.
+    func testAStrapInTwoRowsBelongsToTheActiveOne() {
+        let address = "AA:BB:CC:DD:EE:02"
+        let seed = row("my-whoop", "WHOOP", address)
+        let active = PairedDevice(id: "whoop-5A0", brand: "WHOOP", model: "m", peripheralId: address,
+                                  sourceKind: .liveBLE, capabilities: [.hr], status: .active,
+                                  addedAt: 0, lastSeenAt: 0)
+        for rows in [[seed, active], [active, seed]] {
+            XCTAssertEqual(SourceIdentity.resolve(address: address, rows: rows, currentId: "my-whoop"), "whoop-5A0")
+            XCTAssertNil(SourceIdentity.resolve(address: address, rows: rows, currentId: "whoop-5A0"))
+        }
+    }
+
     /// Already correct — the common path — must not write.
     func testIdAlreadyCorrectResolvesToNothing() {
         XCTAssertNil(SourceIdentity.resolve(address: "AA:BB:CC:DD:EE:02",

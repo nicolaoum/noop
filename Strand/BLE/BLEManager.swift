@@ -577,6 +577,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// (`DeviceRegistry`, and the coordinator that watches it) follows too — the store write above is not
     /// observable, so without this the UI would keep showing the old id until relaunch.
     var onSerialIdentityAdopted: ((String) -> Void)?
+    /// Fired after samples filed under the seeded row moved to the active strap, so the days they belong to
+    /// can be scored.
+    var onSeedSamplesFolded: (() -> Void)?
     private var registryStore: DeviceRegistryStore?
     /// #716: true once the seeded "WHOOP" model has been stamped to the correct family.
     private var modelStamped = false
@@ -1557,6 +1560,19 @@ public final class BLEManager: NSObject, ObservableObject {
                 return (ts: row.ts, soc: soc)
             }
             state.seedBatterySamples(seed)
+        }
+
+        // Off the main actor: the first run can move a few hundred thousand rows.
+        Task { [weak self] in
+            let moved = await Task.detached(priority: .utility) { try? registry.foldSeedStrapSamples() }.value
+            guard let self else { return }
+            guard let moved else {
+                self.log("Strap rows: move to the active strap failed; will retry next launch")
+                return
+            }
+            guard moved > 0 else { return }
+            self.log("Strap rows: moved \(moved) sample(s) filed under my-whoop to the active strap")
+            self.onSeedSamplesFolded?()
         }
     }
 

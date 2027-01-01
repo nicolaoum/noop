@@ -124,16 +124,18 @@ enum RescoreBackgroundPolicy {
     /// 11:25 deferred every offload until the app was next opened: 19 hours, with no score for the night
     /// in between. Pacing (`backgroundRestPerWorkSecond`) is what keeps a background attempt under the CPU
     /// limit now, so this only needs to stop a retry on every offload, not forever.
-    static let interruptedRetryCooldownSeconds: Double = 30 * 60
+    static let interruptedRetryCooldownSeconds: Double = 9 * 60
 
     /// The least time between the starts of two backgrounded offload re-scores.
     ///
     /// A strap offloads about every ten minutes, and each offload re-scored the whole window. On one
     /// WHOOP 5.0 that was about 7 passes an hour of 7–9 s CPU each, day and night: ~900 CPU-s over 16 h
     /// in the background, mostly re-scoring a night still in progress that nobody was looking at. Spaced
-    /// 30 minutes apart, the same offloads cost ~250 CPU-s, and a backgrounded score trails its data by
-    /// at most the spacing plus one offload interval. The work is moved, not dropped: the deferral records
+    /// 30 minutes apart, the same offloads cost ~250 CPU-s.
+    ///
+    /// Nine minutes here, by choice: sleep and stress should follow each ten-minute sync. Days already scored
+    /// are reused, so a pass on this fork's short history measured about 1-5 CPU-s. The work is moved, not dropped: the deferral records
     /// the debt, which the first offload past the spacing, the processing task or the next foreground
     /// settles, and a foregrounded pass is never spaced.
-    static let backgroundSpacingSeconds: Double = 30 * 60
+    static let backgroundSpacingSeconds: Double = 9 * 60
 }

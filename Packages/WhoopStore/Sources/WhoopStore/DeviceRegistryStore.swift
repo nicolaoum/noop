@@ -245,6 +245,36 @@ public struct DeviceRegistryStore: Sendable {
         }
     }
 
+    /// The strap's own recordings: one row per moment, written only from a live link or its history.
+    static let strapSampleTables = [
+        "hrSample", "rrInterval", "spo2Sample", "skinTempSample", "respSample", "gravitySample", "stepSample",
+        "ppgHrSample", "event", "battery", "sleepStateSample", "ppgWaveformSample", "v18AuxSample",
+    ]
+
+    /// Move samples filed under the seeded "my-whoop" row onto the active WHOOP row when both are the same
+    /// physical strap. Returns how many rows moved.
+    ///
+    /// Scoring reads one id per day, so a night filed under the seed was never scored. Only raw samples move:
+    /// imports and computed scores belong on the seed. A moment both rows hold stays where it is, so nothing is
+    /// deleted. One transaction per table keeps each write lock short; a partial run finishes next launch.
+    public func foldSeedStrapSamples() throws -> Int {
+        let seed = "my-whoop"
+        let rows = try all()
+        guard let active = rows.first(where: { $0.status == .active }), active.id != seed,
+              SourceIdentity.isWhoop(active), let address = active.peripheralId, !address.isEmpty,
+              let seedAddress = rows.first(where: { $0.id == seed })?.peripheralId,
+              seedAddress.caseInsensitiveCompare(address) == .orderedSame else { return 0 }
+        var moved = 0
+        for table in Self.strapSampleTables {
+            moved += try dbQueue.write { db in
+                try db.execute(sql: "UPDATE OR IGNORE \(table) SET deviceId = ? WHERE deviceId = ?",
+                               arguments: [active.id, seed])
+                return db.changesCount
+            }
+        }
+        return moved
+    }
+
     // MARK: day ownership
     public struct DayOwner: Equatable { public let deviceId: String; public let locked: Bool }
 
